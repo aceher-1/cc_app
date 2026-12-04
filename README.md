@@ -1,10 +1,8 @@
-# Commons
+# MSOE Dining
 
-See what's being served at the **MSOE Robert Spitzer Dining Commons**. Browse meals, search dishes, save dietary choices, and arrange the menu the way you like it.
+See what is being served at the **MSOE Robert Spitzer Dining Commons**. Browse meals, search dishes, save dietary choices, and arrange sections the way you like.
 
-The app appears on your Home Screen as **MSOE Dining**.
-
-## Using Commons
+## Using the app
 
 - **Pick a date:** tap a day above the menu.
 - **Change meals:** tap Breakfast, Lunch, Dinner, or another available meal. The selected meal is red and has a checkmark. You can also swipe left or right across the menu.
@@ -17,11 +15,16 @@ The app appears on your Home Screen as **MSOE Dining**.
 
 **About dietary information:** labels and ingredients come from Sodexo and can be incomplete or change. Confirm allergens and preparation with dining staff. **Halal: potentially suitable** is an ingredient screen, not halal certification; it cannot verify ingredient sources or preparation.
 
-## Your privacy
+## Support
 
-Read the [privacy policy](https://aceher-1.github.io/cc_app/privacy.html).
+If menus are missing, check the date, meal, search, and dietary filters, then refresh. If the menu is still unavailable, use the original dining-menu link in the app.
+
+[Ask for help or report a problem](https://github.com/aceher-1/cc_app/issues). Include your iOS version and what happened. Please do not post personal information.
+
+## Privacy
 
 Your dietary and section choices are saved on your phone and are not sent with menu requests. Downloads use GitHub's hosting, which [records IP addresses for security](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).
 
+Read the [privacy policy](https://aceher-1.github.io/cc_app/privacy.html).
 
 This app is not endorsed by, directly affiliated with, maintained, authorized, or sponsored by MSOE or any MSOE partner/subsidiary.
