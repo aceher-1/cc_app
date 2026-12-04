@@ -8,6 +8,7 @@ The app appears on your Home Screen as **MSOE Dining**.
 
 - **Pick a date:** tap a day above the menu.
 - **Change meals:** tap Breakfast, Lunch, Dinner, or another available meal. The selected meal is red and has a checkmark. You can also swipe left or right across the menu.
+- **Check meal hours:** the serving time appears under the meal name. For today, it also says whether the meal is open, opening soon, or closed, and the meal being served right now has a dot on its tab. The app opens to the meal being served or the next one.
 - **Inspect filtered foods:** open the “dishes hidden by dietary filters” dropdown at the bottom of a section. These dishes show why they were excluded. Close it to hide them again; your saved filters stay on.
 - **Find a dish:** use the search box. Tap a dish for its ingredients, listed allergens, and nutrition.
 - **Save dietary choices:** tap the sliders in the top-right corner. Choose the allergens to exclude, the diet labels you want, or the halal ingredient screen. Your choices are remembered next time. Selecting several diet labels requires a dish to match all of them.

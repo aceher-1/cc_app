@@ -9,6 +9,7 @@ struct MenuView: View {
     @State private var showLayout = false
     @State private var expandedFilteredStations: Set<String> = []
     @State private var refreshConfirmation: String?
+    @State private var now = Date()
     @Namespace private var mealSelection
     private let minuteTick = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
 
@@ -61,15 +62,17 @@ struct MenuView: View {
             .sheet(isPresented: $showFilters) { FiltersView().environmentObject(store) }
             .sheet(isPresented: $showLayout) { SectionLayoutView().environmentObject(store) }
             .task(id: store.selectedDateKey) { await store.load() }
+            .task { await store.loadHours() }
             .onChange(of: store.selectedDateKey) { _, _ in refreshConfirmation = nil }
             .onChange(of: store.selectedDateKey) { _, _ in expandedFilteredStations.removeAll() }
             .onChange(of: store.currentMeal?.id) { _, _ in expandedFilteredStations.removeAll() }
             .onChange(of: store.preferences) { _, _ in expandedFilteredStations.removeAll() }
             .onChange(of: store.searchText) { _, _ in expandedFilteredStations.removeAll() }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { Task { await store.foreground() } }
+                if phase == .active { now = Date(); Task { await store.foreground(); await store.loadHours() } }
             }
-            .onReceive(minuteTick) { _ in
+            .onReceive(minuteTick) { tick in
+                now = tick
                 if scenePhase == .active { Task { await store.foreground() } }
             }
         }
@@ -174,6 +177,7 @@ struct MenuView: View {
 
     private func mealButton(_ meal: MenuMeal) -> some View {
         let selected = store.currentMeal?.id == meal.id
+        let serving = store.mealStatus(for: meal.name, now: now)?.isServing == true
         return Button {
             withAnimation(mealAnimation) { _ = store.selectMeal(named: meal.name) }
         } label: {
@@ -181,6 +185,10 @@ struct MenuView: View {
                 Image(systemName: "checkmark.circle.fill").opacity(selected ? 1 : 0)
                     .accessibilityHidden(true)
                 Text(meal.name)
+                if serving {
+                    Circle().fill(selected ? Color.white : CommonsTheme.red).frame(width: 7, height: 7)
+                        .accessibilityHidden(true)
+                }
             }
             .font(.subheadline.weight(.semibold))
             .padding(.horizontal, 16).frame(minHeight: 46)
@@ -196,7 +204,7 @@ struct MenuView: View {
         .buttonStyle(MealButtonStyle())
         .id(meal.id)
         .accessibilityLabel(meal.name)
-        .accessibilityValue(selected ? "Selected" : "Not selected")
+        .accessibilityValue((selected ? "Selected" : "Not selected") + (serving ? ", serving now" : ""))
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("meal.\(meal.name)")
     }
@@ -215,6 +223,7 @@ struct MenuView: View {
                     .accessibilityLabel("Organize sections")
                     .accessibilityIdentifier("layout.open")
                 }
+                mealHoursLine(meal.name)
             }
             if let confirmation = refreshConfirmation {
                 Label(confirmation, systemImage: "checkmark.circle")
@@ -272,6 +281,27 @@ struct MenuView: View {
                 selectAdjacentMeal(horizontal < 0 ? 1 : -1)
             }
         )
+    }
+
+    @ViewBuilder private func mealHoursLine(_ meal: String) -> some View {
+        if let range = store.mealWindow(for: meal)?.rangeLabel {
+            let status = store.mealStatus(for: meal, now: now)
+            let spokenStatus = status.map { ". \($0.label)" } ?? ""
+            HStack(spacing: 6) {
+                Image(systemName: "clock").accessibilityHidden(true)
+                Text(range)
+                if let status {
+                    Text("·").accessibilityHidden(true)
+                    Text(status.label).fontWeight(.semibold)
+                        .foregroundStyle(status.isServing ? CommonsTheme.red : Color.secondary)
+                }
+            }
+            .font(.subheadline).foregroundStyle(.secondary)
+            .padding(.top, -10)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(meal) hours, \(range)\(spokenStatus)")
+            .accessibilityIdentifier("meal.hours")
+        }
     }
 
     private func stationCard(_ station: MenuStation) -> some View {

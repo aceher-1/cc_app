@@ -12,7 +12,7 @@ struct CommonsApp: App {
                 defaults.removePersistentDomain(forName: "commons.uiTesting")
                 try? FileManager.default.removeItem(at: cache.directory)
             }
-            _store = StateObject(wrappedValue: MenuStore(service: TestMenuService(), cache: cache, defaults: defaults))
+            _store = StateObject(wrappedValue: MenuStore(service: TestMenuService(), cache: cache, defaults: defaults, hoursService: nil))
             return
         }
         #endif

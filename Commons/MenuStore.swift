@@ -12,15 +12,22 @@ final class MenuStore: ObservableObject {
     @Published private(set) var loadingDates: Set<String> = []
     @Published private(set) var messages: [String: String] = [:]
     @Published private(set) var dates = DiningDay.dates()
+    @Published private(set) var mealHours: MealHoursSchedule?
     private let preferenceStorage: PreferenceStorage
     private let layoutStorage: MenuLayoutStorage
     private let cache: DailyCache
     private let service: any MenuFetching
+    private let hoursService: (any MealHoursFetching)?
+    private let hoursStorage: MealHoursStorage
     private let defaults: UserDefaults
     private var lastTodayKey: String
 
-    init(service: any MenuFetching = SharedMenuService(), cache: DailyCache = DailyCache(), defaults: UserDefaults = .standard) {
+    init(service: any MenuFetching = SharedMenuService(), cache: DailyCache = DailyCache(), defaults: UserDefaults = .standard,
+         hoursService: (any MealHoursFetching)? = MealHoursService()) {
         self.service = service
+        self.hoursService = hoursService
+        hoursStorage = MealHoursStorage(defaults: defaults)
+        mealHours = hoursStorage.load()
         self.cache = cache
         self.defaults = defaults
         preferenceStorage = PreferenceStorage(defaults: defaults)
@@ -41,6 +48,10 @@ final class MenuStore: ObservableObject {
     var currentMeal: MenuMeal? {
         guard let meals = currentMenu?.meals, !meals.isEmpty else { return nil }
         if let match = meals.first(where: { $0.name == selectedMealName }) { return match }
+        if let suggested = mealHours?.suggestedMeal(dateKey: selectedDateKey, now: Date()),
+           let meal = meals.first(where: { $0.name.localizedCaseInsensitiveCompare(suggested) == .orderedSame }) {
+            return meal
+        }
         if selectedDateKey == DiningDay.key(for: Date()) {
             let hour = DiningDay.calendar.component(.hour, from: Date())
             let preferred = hour < 10 ? ["Breakfast", "Brunch"] : hour < 15 ? ["Lunch", "Brunch"] : ["Dinner", "Supper"]
@@ -97,6 +108,19 @@ final class MenuStore: ObservableObject {
         selectedMealName = meals[index + direction].name
         return true
     }
+    /// Hours change rarely; check at most twice a day and keep the last good copy for offline use.
+    func loadHours(now: Date = Date()) async {
+        guard let hoursService else { return }
+        if let checked = hoursStorage.checkedAt, now.timeIntervalSince(checked) < 12 * 3600, mealHours != nil { return }
+        guard let schedule = try? await hoursService.fetchHours() else { return }
+        mealHours = schedule
+        hoursStorage.save(schedule, checkedAt: now)
+    }
+    func mealWindow(for meal: String) -> MealWindow? { mealHours?.window(for: meal, dateKey: selectedDateKey) }
+    func mealStatus(for meal: String, now: Date = Date()) -> MealHoursStatus? {
+        mealHours?.status(for: meal, dateKey: selectedDateKey, now: now)
+    }
+
     func moveSections(from offsets: IndexSet, to destination: Int) {
         layout.moveSections(sectionNames, from: offsets, to: destination)
     }
