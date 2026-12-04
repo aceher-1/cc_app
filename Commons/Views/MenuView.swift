@@ -416,8 +416,11 @@ private struct MenuItemRow: View {
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 10) {
-                if let calories = item.calories {
+                if let calories = item.calorieCount {
                     Text("\(calories) cal").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                }
+                if let protein = item.proteinLabel {
+                    Text(protein).font(.caption).foregroundStyle(.secondary)
                 }
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
             }
@@ -428,6 +431,7 @@ private struct MenuItemRow: View {
         else if item.diets.contains(.vegetarian) { DietBadge(title: "Vegetarian") }
         else if item.diets.contains(.plantBased) { DietBadge(title: "Plant Based") }
         if item.diets.contains(.mindful) { DietBadge(title: "Mindful") }
+        if item.isHighProtein { DietBadge(title: "High protein") }
         if showHalal { DietBadge(title: "Potentially suitable") }
     }
 }

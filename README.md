@@ -11,6 +11,7 @@ The app appears on your Home Screen as **MSOE Dining**.
 - **Check meal hours:** the serving time appears under the meal name. For today, it also says whether the meal is open, opening soon, or closed, and the meal being served right now has a dot on its tab. The app opens to the meal being served or the next one.
 - **Inspect filtered foods:** open the “dishes hidden by dietary filters” dropdown at the bottom of a section. These dishes show why they were excluded. Close it to hide them again; your saved filters stay on.
 - **Find a dish:** use the search box. Tap a dish for its ingredients, listed allergens, and nutrition.
+- **Spot protein-rich dishes:** each dish shows its calories and protein when Sodexo lists them. Dishes with 20g or more of protein per serving are tagged **High protein**.
 - **Save dietary choices:** tap the sliders in the top-right corner. Choose the allergens to exclude, the diet labels you want, or the halal ingredient screen. Your choices are remembered next time. Selecting several diet labels requires a dish to match all of them.
 - **Arrange sections:** tap **Organize** next to the meal name, then drag the handles beside section names. Your order is remembered for matching sections on other days.
 - **Collapse a section:** tap its heading. In Organize, you can also expand or collapse all listed sections, or reset your layout.
