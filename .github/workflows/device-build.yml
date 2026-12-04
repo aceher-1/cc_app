@@ -36,7 +36,7 @@ jobs:
           mkdir -p build/Payload build/download
           ditto "$APP" build/Payload/Commons.app
           ditto -c -k --keepParent build/Payload build/download/Commons-unsigned.ipa
-          cp INSTALL.md build/download/INSTALL.md
+          cp README.md build/download/README.md
           cp build/device-platform.txt build/download/device-platform.txt
           shasum -a 256 build/download/Commons-unsigned.ipa > build/download/SHA256.txt
       - uses: actions/upload-artifact@v6
