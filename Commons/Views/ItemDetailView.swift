@@ -48,6 +48,10 @@ struct ItemDetailView: View {
                 nutrition("Protein", value: item.protein)
                 nutrition("Carbohydrates", value: item.carbohydrates)
                 nutrition("Fat", value: item.fat)
+                if item.isHighProtein {
+                    Label("High protein: \(Int(MenuItem.highProteinGrams))g or more per serving", systemImage: "bolt.heart")
+                        .font(.subheadline).foregroundStyle(CommonsTheme.red)
+                }
             }
             Section { Link("View original dining menu", destination: SharedMenuService.sourceURL) }
         }
