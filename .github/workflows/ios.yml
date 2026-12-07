@@ -1,7 +1,11 @@
 name: iOS checks
 on:
   push:
+    paths-ignore:
+      - public/motd.json
   pull_request:
+    paths-ignore:
+      - public/motd.json
   workflow_dispatch:
     inputs:
       test_scope:

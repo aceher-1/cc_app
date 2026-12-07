@@ -6,6 +6,8 @@ on:
       - tools/publication_needed.py
       - tools/tests/**
       - public/**
+      # Notices are served directly from GitHub and don't need a menu scrape.
+      - '!public/motd.json'
       - .github/workflows/menus.yml
   schedule:
     - cron: '23 4 * * *'
