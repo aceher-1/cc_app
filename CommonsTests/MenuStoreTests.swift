@@ -31,7 +31,7 @@ final class MenuStoreTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let service = StubNoticeService()
         let store = NoticeStore(defaults: defaults, service: service)
-        let now = Date()
+        let now = Date().addingTimeInterval(-120)
         await store.refresh(now: now)
         XCTAssertEqual(store.visible?.message, "Source menu unavailable")
         await store.refresh(now: now.addingTimeInterval(60))

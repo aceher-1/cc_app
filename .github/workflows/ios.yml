@@ -39,7 +39,7 @@ jobs:
           mkdir -p build
           set -o pipefail
           xcodebuild build-for-testing -project Commons.xcodeproj -scheme Commons \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/CompileOnly \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/CommonsCompile" \
             CODE_SIGNING_ALLOWED=NO | tee build/compile.log
       - name: Select an iPhone simulator matching the selected iOS SDK
         if: inputs.test_scope != 'compile-only'
