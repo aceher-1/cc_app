@@ -15,6 +15,7 @@ on:
         options:
           - full
           - section-reorder
+          - compile-only
 permissions:
   contents: read
 jobs:
@@ -32,7 +33,16 @@ jobs:
           test "$(xcrun --sdk iphoneos --show-sdk-version)" = '26.2'
       - name: Test menu parsing, filters, preferences, and cache
         run: swift test
+      - name: Compile app and test bundles without booting a simulator
+        if: inputs.test_scope == 'compile-only'
+        run: |
+          mkdir -p build
+          set -o pipefail
+          xcodebuild build-for-testing -project Commons.xcodeproj -scheme Commons \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/CompileOnly \
+            CODE_SIGNING_ALLOWED=NO | tee build/compile.log
       - name: Select an iPhone simulator matching the selected iOS SDK
+        if: inputs.test_scope != 'compile-only'
         run: |
           set -euo pipefail
           SDK_VERSION=$(xcrun --sdk iphonesimulator --show-sdk-version)
@@ -43,6 +53,7 @@ jobs:
           xcrun simctl boot "$DEVICE_ID" || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
       - name: Build and test SwiftUI app on iPhone simulator
+        if: inputs.test_scope != 'compile-only'
         env:
           TEST_SCOPE: ${{ inputs.test_scope }}
         run: |
