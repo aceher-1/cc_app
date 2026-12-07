@@ -2,6 +2,7 @@ import SwiftUI
 import Combine
 
 struct MenuView: View {
+    @StateObject private var notices = NoticeStore()
     @EnvironmentObject private var store: MenuStore
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -18,6 +19,20 @@ struct MenuView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     header
+                    if let notice = notices.visible {
+                        VStack(alignment: .leading, spacing: 8) {
+                            if !notice.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                Label { Text(verbatim: notice.title) } icon: { Image(systemName: "info.circle") }
+                                    .font(.headline).foregroundStyle(CommonsTheme.red)
+                            }
+                            Text(verbatim: notice.message).font(.subheadline).textSelection(.enabled)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(16)
+                        .background(CommonsTheme.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+                        .padding(.horizontal, 20)
+                        .accessibilityIdentifier("menu.notice")
+                    }
                     dateStrip
                     mealPicker
                     menuContent
@@ -63,16 +78,22 @@ struct MenuView: View {
             .sheet(isPresented: $showLayout) { SectionLayoutView().environmentObject(store) }
             .task(id: store.selectedDateKey) { await store.load() }
             .task { await store.loadHours() }
+            .task { await notices.refresh() }
             .onChange(of: store.selectedDateKey) { _, _ in refreshConfirmation = nil }
             .onChange(of: store.selectedDateKey) { _, _ in expandedFilteredStations.removeAll() }
             .onChange(of: store.currentMeal?.id) { _, _ in expandedFilteredStations.removeAll() }
             .onChange(of: store.preferences) { _, _ in expandedFilteredStations.removeAll() }
             .onChange(of: store.searchText) { _, _ in expandedFilteredStations.removeAll() }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { now = Date(); Task { await store.foreground(); await store.loadHours() } }
+                if phase == .active {
+                    now = Date()
+                    Task { await notices.refresh() }
+                    Task { await store.foreground(); await store.loadHours() }
+                }
             }
             .onReceive(minuteTick) { tick in
                 now = tick
+                if scenePhase == .active { Task { await notices.refresh(now: tick) } }
                 if scenePhase == .active { Task { await store.foreground() } }
             }
         }
@@ -85,7 +106,9 @@ struct MenuView: View {
         guard !store.isLoading else { return }
         let key = store.selectedDateKey
         refreshConfirmation = nil
+        async let noticeRefresh: Void = notices.refresh(force: true)
         await store.load(force: true)
+        await noticeRefresh
         if !Task.isCancelled, store.selectedDateKey == key, store.currentMenu != nil, store.message == nil {
             refreshConfirmation = "Latest published menu checked."
         }

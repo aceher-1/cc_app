@@ -1,6 +1,13 @@
 import XCTest
 @testable import Commons
 
+private actor StubNoticeService: NoticeFetching {
+    var value = DiningNotice(schemaVersion: 1, enabled: true, title: "Dining update", message: "Source menu unavailable", expiresAt: nil)
+    private(set) var calls = 0
+    func disable() { value = DiningNotice(schemaVersion: 1, enabled: false, title: "", message: "", expiresAt: nil) }
+    func fetchNotice() async throws -> DiningNotice { calls += 1; return value }
+}
+
 private actor StubMenuService: MenuFetching {
     private(set) var calls = 0
     var fail = false
@@ -18,6 +25,24 @@ private actor StubMenuService: MenuFetching {
 
 @MainActor
 final class MenuStoreTests: XCTestCase {
+    func testRemoteNoticeRefreshThrottleAndDisableSurviveRelaunch() async throws {
+        let suite = "CommonsNoticeTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let service = StubNoticeService()
+        let store = NoticeStore(defaults: defaults, service: service)
+        let now = Date()
+        await store.refresh(now: now)
+        XCTAssertEqual(store.visible?.message, "Source menu unavailable")
+        await store.refresh(now: now.addingTimeInterval(60))
+        let calls = await service.calls
+        XCTAssertEqual(calls, 1)
+        await service.disable()
+        await store.refresh(force: true, now: now.addingTimeInterval(61))
+        XCTAssertNil(store.visible)
+        let restarted = NoticeStore(defaults: defaults, service: service)
+        XCTAssertNil(restarted.visible)
+    }
     func testEmptyPublicationIsRetriedInsteadOfPinnedForTheDay() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let suite = "CommonsEmptyRetryTests.\(UUID().uuidString)"
