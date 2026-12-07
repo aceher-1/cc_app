@@ -44,6 +44,12 @@ class SharedMenuTests(unittest.TestCase):
             self.assertEqual(previous.read_text(), "previous snapshot")
             self.assertEqual(list(api.glob("*.json")), [previous])
 
+    def test_empty_source_menu_is_preserved_and_reported_as_a_warning(self):
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()) as output:
+            build(directory, dt.date(2026, 12, 7), dt.datetime(2026, 12, 7, 12, tzinfo=dt.timezone.utc), lambda day: [])
+            self.assertIn("::warning::Menu publication for 2026-12-07: 0 source dishes", output.getvalue())
+            self.assertEqual(json.loads((Path(directory) / "api/2026-12-07.json").read_text())["meals"], [])
+
     def test_schema_errors_are_not_published_as_empty_menus(self):
         for invalid in [{"error": "upstream failure"}, [{"name": "Dinner"}], [{"name": "Lunch", "groups": [{"name": "Grill", "items": [{}]}]}]]:
             with self.assertRaises(ValueError):

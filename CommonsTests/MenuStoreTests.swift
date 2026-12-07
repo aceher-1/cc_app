@@ -98,6 +98,9 @@ final class MenuStoreTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory); defaults.removePersistentDomain(forName: suite) }
         let now = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-10-11T15:00:00Z"))
         let service = StubMenuService()
+        // Nonempty stale menus retry hourly; empty menus have a separate 15-minute retry test.
+        let fixture = Data(#"[{"name":"Lunch","groups":[{"name":"Grill","items":[{"name":"Sample rice"}]}]}]"#.utf8)
+        await service.setMeals(try MenuParser.parse(fixture, dateKey: "2026-10-11", fetchedAt: now).meals)
         await service.setPublicationTime(now.addingTimeInterval(-86400))
         let store = MenuStore(service: service, cache: DailyCache(directory: directory), defaults: defaults)
         store.selectedDateKey = "2026-10-11"

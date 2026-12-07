@@ -6,6 +6,7 @@ No upstream key or authentication configuration is written to the output.
 import argparse
 import datetime as dt
 import json
+import os
 from pathlib import Path
 import re
 import time
@@ -88,6 +89,14 @@ def build(output, today, now, fetch_day):
                 "dates": [{"date": day, "file": f"api/{day}.json", "itemCount": count} for day, _, count in snapshots]}
     (Path(output) / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     (Path(output) / ".nojekyll").touch()
+    today_count = next(count for day, _, count in snapshots if day == today.isoformat())
+    report = f"Menu publication for {today.isoformat()}: {today_count} source dishes."
+    if today_count == 0:
+        report += " Sodexo returned an empty menu; publication succeeded but no dishes are available from the source."
+        print("::warning::" + report)
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a", encoding="utf-8") as stream:
+            stream.write(report + "\n")
     print(f"PASS: published {len(snapshots)} date snapshots; no upstream credentials included.")
 
 
