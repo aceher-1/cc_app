@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "enabled": false,
+  "enabled": true,
   "title": "Dining update",
-  "message": "",
+  "message": "Recently, Sodexo has been inconsistent with posting their menu, which this app reads from. If the menu is not displaying on the app, its probably on Sodexo, not us.",
   "expiresAt": null
 }
