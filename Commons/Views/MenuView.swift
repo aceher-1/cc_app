@@ -274,22 +274,7 @@ struct MenuView: View {
                                   detail: hasSearch ? "Try another meal, search for a different dish, or clear your search." : "Choose another meal to see its dishes.")
                     if hasSearch { Button("Clear search") { store.searchText = "" } }
                 } else {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(store.preferences.count > 0
-                                 ? "\(results.visibleCount) \(results.visibleCount == 1 ? "dish matches" : "dishes match") your filters"
-                                 : "\(results.visibleCount) \(results.visibleCount == 1 ? "matching dish" : "matching dishes")")
-                                .font(.headline)
-                            if results.hiddenCount > 0 {
-                                Text("\(results.hiddenCount) \(results.hiddenCount == 1 ? "additional dish" : "additional dishes") hidden by dietary filters. Expand a section’s dropdown to view.")
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                        Spacer()
-                        if store.preferences.count > 0 {
-                            Button("Filters on") { showFilters = true }.font(.caption.weight(.semibold))
-                        }
-                    }
+                    resultSummary(results)
                     if store.preferences.halalPotentiallySuitable {
                         Label("Potentially suitable • not halal certified", systemImage: "info.circle")
                             .font(.caption).foregroundStyle(.secondary)
@@ -315,6 +300,27 @@ struct MenuView: View {
                 selectAdjacentMeal(horizontal < 0 ? 1 : -1)
             }
         )
+    }
+
+    private func resultSummary(_ results: MenuSearchResults) -> some View {
+        let visible = results.visibleCount
+        let hidden = results.hiddenCount
+        let title: String = store.preferences.count > 0
+            ? "\(visible) \(visible == 1 ? "dish matches" : "dishes match") your filters"
+            : "\(visible) \(visible == 1 ? "matching dish" : "matching dishes")"
+        return HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.headline)
+                if hidden > 0 {
+                    Text("\(hidden) \(hidden == 1 ? "additional dish" : "additional dishes") hidden by dietary filters. Expand a section’s dropdown to view.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            if store.preferences.count > 0 {
+                Button("Filters on") { showFilters = true }.font(.caption.weight(.semibold))
+            }
+        }
     }
 
     @ViewBuilder private func mealHoursLine(_ meal: String) -> some View {
