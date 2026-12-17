@@ -73,14 +73,21 @@ final class MenuStoreTests: XCTestCase {
         let store = MenuStore(service: service, cache: DailyCache(directory: directory), defaults: defaults)
         await store.load()
         store.preferences.halalPotentiallySuitable = true
-        XCTAssertEqual(store.visibleCount, 0)
-        XCTAssertEqual(store.searchedStations.first?.items.count, 2)
+        XCTAssertEqual(store.searchResults.visibleCount, 0)
+        XCTAssertEqual(store.searchResults.hiddenCount, 2)
         store.searchText = "hot dog"
-        XCTAssertEqual(store.searchedStations.first?.items.map(\.name), ["Beef hot dog"])
-        let item = try XCTUnwrap(store.searchedStations.first?.items.first)
+        XCTAssertEqual(store.searchResults.stations.first?.hiddenItems.map(\.name), ["Beef hot dog"])
+        let item = try XCTUnwrap(store.searchResults.stations.first?.hiddenItems.first)
         XCTAssertFalse(store.preferences.exclusionReasons(for: item).isEmpty)
         store.searchText = "Grill"
-        XCTAssertEqual(store.searchedStations.first?.items.count, 2)
+        XCTAssertEqual(store.searchResults.hiddenCount, 2)
+        store.layout.setCollapsed(true, for: "Grill")
+        XCTAssertEqual(store.searchResults.hiddenCount, 2, "Collapsing does not change search results.")
+        store.preferences.halalPotentiallySuitable = false
+        XCTAssertEqual(store.searchResults.visibleCount, 2)
+        XCTAssertEqual(store.searchResults.hiddenCount, 0)
+        store.searchText = "not on this menu"
+        XCTAssertTrue(store.searchResults.stations.isEmpty)
         let calls = await service.calls
         XCTAssertEqual(calls, 1)
     }
@@ -103,14 +110,14 @@ final class MenuStoreTests: XCTestCase {
         XCTAssertEqual(store.currentMeal?.name, "Lunch")
         store.moveSections(from: IndexSet(integer: 1), to: 0)
         store.layout.setCollapsed(true, for: "Grill")
-        XCTAssertEqual(store.visibleStations.map(\.name), ["Salad", "Grill"])
-        XCTAssertEqual(store.visibleCount, 2, "Collapsing changes presentation, not dietary filtering.")
+        XCTAssertEqual(store.searchResults.stations.map(\.name), ["Salad", "Grill"])
+        XCTAssertEqual(store.searchResults.visibleCount, 2, "Collapsing changes presentation, not dietary filtering.")
         XCTAssertTrue(store.selectAdjacentMeal(1))
         XCTAssertFalse(store.selectAdjacentMeal(1))
         XCTAssertFalse(store.selectMeal(named: "Unavailable meal"))
         let restarted = MenuStore(service: service, cache: cache, defaults: defaults)
         XCTAssertTrue(restarted.selectMeal(named: "Lunch"))
-        XCTAssertEqual(restarted.visibleStations.map(\.name), ["Salad", "Grill"])
+        XCTAssertEqual(restarted.searchResults.stations.map(\.name), ["Salad", "Grill"])
         XCTAssertTrue(restarted.layout.isCollapsed("Grill"))
         let calls = await service.calls
         XCTAssertEqual(calls, 1)

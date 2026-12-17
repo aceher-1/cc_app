@@ -61,30 +61,9 @@ final class MenuStore: ObservableObject {
         }
         return meals.first
     }
-    var visibleStations: [MenuStation] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let matching: [MenuStation] = (currentMeal?.stations ?? []).compactMap { station in
-            let items = station.items.filter { item in
-                preferences.includes(item) && (query.isEmpty || item.name.localizedCaseInsensitiveContains(query)
-                    || item.description.localizedCaseInsensitiveContains(query) || station.name.localizedCaseInsensitiveContains(query))
-            }
-            return items.isEmpty ? nil : MenuStation(id: station.id, name: station.name, items: items)
-        }
-        return layout.ordered(matching)
-    }
-    var visibleCount: Int { visibleStations.reduce(0) { $0 + $1.items.count } }
-
-    // Keep stations whose search results are all excluded so their hidden dishes remain inspectable.
-    var searchedStations: [MenuStation] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        return layout.ordered((currentMeal?.stations ?? []).compactMap { station in
-            let items = station.items.filter { item in
-                query.isEmpty || item.name.localizedCaseInsensitiveContains(query)
-                    || item.description.localizedCaseInsensitiveContains(query)
-                    || station.name.localizedCaseInsensitiveContains(query)
-            }
-            return items.isEmpty ? nil : MenuStation(id: station.id, name: station.name, items: items)
-        })
+    var searchResults: MenuSearchResults {
+        MenuSearchResults(stations: layout.ordered(currentMeal?.stations ?? []),
+                          searchText: searchText, preferences: preferences)
     }
 
     var currentMealIndex: Int? {
